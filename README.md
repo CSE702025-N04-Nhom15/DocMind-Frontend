@@ -1,15 +1,112 @@
-# DocMind frontend
-React, Vite, TypeScript, Ant Design. Trang đầu kiểm tra kết nối hai dịch vụ qua NestJS. Chưa có giao diện nghiệp vụ.
+# DocMind Frontend
 
-Dùng Node 22.12+ và mở terminal ở frontend.
+Giao diện React, TypeScript, Vite và Ant Design. Bản tuần 1 hiển thị trạng thái NestJS và FastAPI, cho phép kiểm tra lại kết nối và mở Swagger. Các màn hình quản lý tài liệu và chat chưa triển khai.
+
+## Chuẩn bị
+
+Các lệnh dưới đây dùng PowerShell trên Windows. Cài Git và Node.js 22.12+ kèm npm. Nếu chạy toàn hệ thống, mở Docker Desktop ở chế độ Linux containers với Docker Compose v2 trở lên. Chỉ cần cài Python 3.12 trên máy khi chạy FastAPI ngoài Docker.
+
+### Tải mã nguồn lần đầu
+
+Mở PowerShell tại thư mục bạn muốn dùng làm nơi chứa dự án. Nếu đã có hai repo, bỏ qua bước clone.
 
 ```powershell
+git clone https://github.com/CSE702025-N04-Nhom15/DocMind-Backend.git backend
+git clone https://github.com/CSE702025-N04-Nhom15/DocMind-Frontend.git frontend
+```
+
+Giữ hai thư mục cùng cấp. Tham số cuối mỗi lệnh đặt tên thư mục trên máy, vì `backend/docker-compose.yml` tìm giao diện tại `../frontend`.
+
+```text
+DocMind/
+├── backend/    # NestJS, FastAPI, Prisma, Docker Compose
+└── frontend/   # React, Vite
+```
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    Browser[Trình duyệt] --> Web[React và Vite · 5173]
+    Web -->|/api| API[NestJS · 3000]
+    API -->|/health| AI[FastAPI · 8000]
+    API -->|Prisma migrate deploy| DB[(PostgreSQL và pgvector)]
+```
+
+Trang chủ kiểm tra kết nối API và dịch vụ AI. Kết quả này chưa kiểm tra database hay mô hình ngôn ngữ.
+
+## Chạy giao diện
+
+Nếu chỉ chạy frontend, bạn chỉ cần Git, Node.js và npm. Từ thư mục chứa hai repo, chạy các lệnh sau. Nếu đang ở `frontend`, bỏ qua dòng đầu.
+
+```powershell
+Set-Location frontend
 npm ci
-npm test
-npm run build
 npm run dev
 ```
 
-Mở http://localhost:5173. Khi API chưa chạy, trang hiển thị lỗi và cho phép thử lại. Vite chuyển /api đến http://127.0.0.1:3000. Sao chép .env.example thành .env nếu cần đổi API_TARGET. Khởi động lại Vite sau khi đổi.
+Mở [http://localhost:5173](http://localhost:5173) hoặc địa chỉ Vite hiển thị trong terminal. Khi chưa chạy backend, trang báo **Không kết nối được API**. Sau khi khởi động backend, nhấn **Kiểm tra lại**. Dùng Ctrl+C để dừng Vite.
 
-Xem README của backend để chạy cả hệ thống bằng Docker Compose. Các tính năng mới đặt trong src/features. Chỉ đưa thành phần dùng chung vào src/components.
+### Chạy toàn bộ hệ thống
+
+Làm theo [hướng dẫn Docker Compose của backend](https://github.com/CSE702025-N04-Nhom15/DocMind-Backend#readme) để tạo `backend/.env` lần đầu. Nếu đã có tệp này, dừng Vite đang chạy rồi thực hiện từ `frontend`.
+
+```powershell
+Set-Location ../backend
+docker compose up -d --build
+docker compose ps
+```
+
+Mở [giao diện](http://localhost:5173) và [Swagger](http://localhost:3000/api/docs/). Chạy `docker compose down` từ `backend` để dừng các dịch vụ và giữ dữ liệu.
+
+## Biến môi trường
+
+| Biến | Mặc định trên máy | Trong Docker Compose | Công dụng |
+| --- | --- | --- | --- |
+| `API_TARGET` | `http://127.0.0.1:3000` | `http://api:3000` | Vite chuyển các yêu cầu bắt đầu bằng `/api` tới NestJS |
+
+Với cổng mặc định, không cần tạo `frontend/.env`. Nếu NestJS chạy cổng khác, từ frontend chạy lệnh sau rồi chỉnh `API_TARGET` trong `.env` và khởi động lại Vite.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Chỉ ghi địa chỉ gốc, ví dụ `http://127.0.0.1:3001`. Không thêm `/api` vào cuối. Không đưa mật khẩu database hoặc khóa AI vào frontend.
+
+## Cấu trúc mã nguồn
+
+| Đường dẫn | Trách nhiệm |
+| --- | --- |
+| `src/main.tsx` | Khởi tạo React, router và chủ đề Ant Design |
+| `src/App.tsx` | Hiển thị trạng thái, nút kiểm tra lại và liên kết Swagger |
+| `src/services/status.ts` | Gọi `/api/health`, chuyển kết quả thành thông báo tiếng Việt |
+| `src/styles/`, `src/assets/`, `public/` | CSS, tài nguyên đóng gói và tệp tĩnh |
+| `src/features/` | Dành cho auth, dashboard, documents, chat, summaries, analysis, history và admin |
+| `src/features/documents/` | Chia theo api, components, hooks, pages, schemas và types của tài liệu |
+| `src/components/`, `src/layouts/`, `src/routes/` | Dành cho thành phần dùng chung, bố cục và định tuyến |
+| `src/hooks/`, `src/stores/`, `src/types/`, `src/utils/` | Dành cho logic tái sử dụng, trạng thái, kiểu dữ liệu và hàm tiện ích |
+| `src/config/`, `src/constants/` | Dành cho cấu hình ứng dụng và hằng số |
+| `vite.config.ts`, `tests/` | Proxy khi phát triển và xem trước, kiểm thử Vitest |
+
+## Kiểm thử và build
+
+Chạy từ `frontend` sau khi cài thư viện.
+
+```powershell
+npm test
+npm run build
+npm run preview
+```
+
+Vitest kiểm tra thông báo trạng thái. Lệnh build kiểm tra TypeScript và tạo `dist/`. Mở địa chỉ mà lệnh preview in ra. Nếu phục vụ `dist/` bằng máy chủ tĩnh khác, cần cấu hình chuyển tiếp `/api` ở máy chủ đó.
+
+## Xử lý lỗi
+
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| npm không tìm thấy package.json | Chạy `Get-Location` và kiểm tra bạn đang ở `frontend`. |
+| Phiên bản Node không tương thích | Kiểm tra `node -v` và `npm -v`. Dùng Node 22.12+ rồi chạy lại `npm ci`. |
+| Vite chuyển sang cổng khác | Mở URL Vite hiển thị hoặc dừng bản đang chiếm cổng 5173. |
+| Không kết nối được API | Mở http://127.0.0.1:3000/api/health nếu dùng cổng mặc định. Nếu API hoạt động, kiểm tra `API_TARGET` rồi khởi động lại Vite. |
+| Dịch vụ AI chưa sẵn sàng | NestJS đã phản hồi. Kiểm tra FastAPI theo [README backend](https://github.com/CSE702025-N04-Nhom15/DocMind-Backend#readme). |
+| Docker không tìm thấy frontend | Đặt `frontend` cạnh `backend` đúng như phần clone, kiểm tra `frontend/Dockerfile` tồn tại. |
