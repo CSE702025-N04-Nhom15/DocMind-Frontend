@@ -1,0 +1,26 @@
+{
+  "name": "docmind-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "19",
+    "react-dom": "19",
+    "antd": "5",
+    "axios": "1",
+    "react-router-dom": "7"
+  },
+  "devDependencies": {
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "typescript": "5",
+    "vite": "7",
+    "@vitejs/plugin-react": "5",
+    "vitest": "3"
+  }
+}
