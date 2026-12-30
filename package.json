@@ -3,24 +3,36 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "prepare": "husky",
+    "check:staged": "lint-staged --no-stash --fail-on-changes",
+    "lint": "eslint src tests vite.config.ts",
+    "format": "prettier --write src tests vite.config.ts eslint.config.mjs tsconfig.eslint.json package.json lint-staged.config.mjs .github/workflows/ci.yml",
+    "format:check": "prettier --check src tests vite.config.ts eslint.config.mjs tsconfig.eslint.json package.json lint-staged.config.mjs .github/workflows/ci.yml",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
-    "react": "19",
-    "react-dom": "19",
     "antd": "5",
     "axios": "1",
+    "react": "19",
+    "react-dom": "19",
     "react-router-dom": "7"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "typescript": "5",
-    "vite": "7",
     "@vitejs/plugin-react": "5",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
+    "prettier": "3.10.3",
+    "typescript": "5",
+    "typescript-eslint": "8.79.0",
+    "vite": "7",
     "vitest": "3"
   }
 }
