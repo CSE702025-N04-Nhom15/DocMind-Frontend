@@ -9,5 +9,5 @@ createRoot(document.getElementById('root')!).render(
     <ConfigProvider theme={{ token: { colorPrimary: '#126455', borderRadius: 10 } }}>
       <App />
     </ConfigProvider>
-  </BrowserRouter>
+  </BrowserRouter>,
 );
