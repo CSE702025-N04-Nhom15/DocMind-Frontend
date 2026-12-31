@@ -1,6 +1,8 @@
 # DocMind Frontend
 
-Giao diện React, TypeScript, Vite và Ant Design. Bản tuần 1 hiển thị trạng thái NestJS và FastAPI, cho phép kiểm tra lại kết nối và mở Swagger. Các màn hình quản lý tài liệu và chat chưa triển khai.
+Giao diện React, TypeScript, Vite và Ant Design 5. Đăng nhập tại `/login`, đăng ký tại `/register`. USER vào `/dashboard`. Quản lý tài liệu và chat chưa triển khai. ADMIN quản lý người dùng tại `/admin/dashboard` từ 1024 px. Trang kiểm tra kết nối và Swagger nằm ở `/health`.
+
+Phiên dùng cookie HttpOnly do NestJS cấp. Client gọi `/api/users/me` khi tải trang và gửi `X-DocMind-CSRF: 1` qua Axios. Đặt `APP_ORIGIN` của backend trùng origin đang mở, kể cả khi đổi cổng preview. Khi đăng xuất, các tab cùng origin nhận thông báo qua BroadcastChannel.
 
 ## Chuẩn bị
 
@@ -66,7 +68,7 @@ npm ci
 npm run dev
 ```
 
-Mở [http://localhost:5173](http://localhost:5173) hoặc địa chỉ Vite hiển thị trong terminal. Khi chưa chạy backend, trang báo **Không kết nối được API**. Sau khi khởi động backend, nhấn **Kiểm tra lại**. Dùng Ctrl+C để dừng Vite.
+Mở [đăng nhập](http://localhost:5173/login). Khi chưa chạy backend, trang báo chưa thể xác minh phiên. Khởi động backend rồi nhấn **Thử lại**. Xem [trạng thái dịch vụ](http://localhost:5173/health) để kiểm tra API và AI. Dùng Ctrl+C để dừng Vite.
 
 ### Chạy toàn bộ hệ thống
 
@@ -99,7 +101,8 @@ Chỉ ghi địa chỉ gốc, ví dụ `http://127.0.0.1:3001`. Không thêm `/a
 | Đường dẫn | Trách nhiệm |
 | --- | --- |
 | `src/main.tsx` | Khởi tạo React, router và chủ đề Ant Design |
-| `src/App.tsx` | Hiển thị trạng thái, nút kiểm tra lại và liên kết Swagger |
+| `src/App.tsx` | Điều hướng, kiểm tra quyền, giới hạn màn hình quản trị và đăng xuất |
+| `src/Health.tsx` | Trạng thái, nút kiểm tra lại và liên kết Swagger |
 | `src/services/status.ts` | Gọi `/api/health`, chuyển kết quả thành thông báo tiếng Việt |
 | `src/styles/`, `src/assets/`, `public/` | CSS, tài nguyên đóng gói và tệp tĩnh |
 | `src/features/` | Dành cho auth, dashboard, documents, chat, summaries, analysis, history và admin |
