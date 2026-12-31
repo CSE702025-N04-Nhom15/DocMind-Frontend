@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
-import { Alert, Button, Empty, Modal, Result } from 'antd';
+import { Button, Empty, Modal, Result } from 'antd';
 import Health from './Health';
 import { AuthPage } from './features/auth/AuthPage';
 import { SessionProvider, useAuth } from './features/auth/Session';
@@ -53,15 +53,12 @@ function ProtectedRoute({ role }: { role: Role }) {
   const loc = useLocation();
   const [open, toggle] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   if (!user) return <Navigate replace to="/login" state={{ from: loc.pathname + loc.search }} />;
   async function confirm() {
     if (busy) return;
     setBusy(true);
     try {
       await logout();
-    } catch {
-      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -98,9 +95,6 @@ function ProtectedRoute({ role }: { role: Role }) {
         }}
       >
         <p>Bạn có chắc chắn muốn đăng xuất khỏi DocMind không?</p>
-        {failed && (
-          <Alert type="error" message="Chưa xác nhận được việc xóa phiên. Vui lòng thử lại." />
-        )}
       </Modal>
     </main>
   );

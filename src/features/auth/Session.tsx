@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   useCallback,
   useRef,
@@ -15,7 +16,7 @@ import { sessionFailure, type Profile } from './policy';
 
 interface Session {
   user: Profile | null;
-  login: (user: Profile) => void;
+  login: () => void;
   logout: () => Promise<void>;
 }
 const Context = createContext<Session | null>(null);
@@ -26,7 +27,7 @@ export function useAuth() {
 }
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null);
-  const [phase, setPhase] = useState<'pending' | 'ready' | 'failed'>('pending');
+  const [phase, setPhase] = useState<'pending' | 'ready' | 'failed' | 'logoutFailed'>('pending');
   const navigate = useNavigate();
   const channel = useRef<BroadcastChannel | null>(null);
   const generation = useRef(0);
@@ -91,7 +92,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pageshow', restore);
     };
   }, [refresh, reset]);
-  useEffect(() => {
+  // Register before child components start their first protected request.
+  useLayoutEffect(() => {
     if (!user) return;
     const current = generation.current;
     const id = api.interceptors.response.use(undefined, (e: unknown) => {
@@ -110,16 +112,33 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     return () => api.interceptors.response.eject(id);
   }, [user, reset]);
-  function login(profile: Profile) {
-    generation.current++;
-    setUser(profile);
+  function login() {
+    // Concurrent tabs share the cookie. Read its current owner after login.
+    void refresh();
     channel.current?.postMessage('login');
   }
   async function logout() {
-    await api.post('/auth/logout');
+    const current = ++generation.current;
+    setUser(null);
+    setPhase('pending');
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      if (current === generation.current) setPhase('logoutFailed');
+      return;
+    }
+    if (current !== generation.current) return;
     reset('logout');
     channel.current?.postMessage('logout');
   }
+  if (phase === 'logoutFailed')
+    return (
+      <Result
+        status="warning"
+        title="Chưa xác nhận được việc xóa phiên."
+        extra={<Button onClick={() => void logout()}>Thử đăng xuất lại</Button>}
+      />
+    );
   if (phase === 'pending')
     return (
       <main className="center" role="status">

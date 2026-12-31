@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Alert, Button, Form, Input, type InputProps, type InputRef } from 'antd';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api, describeError, errorCode } from '../../services/api';
-import { checks, type Profile } from './policy';
+import { checks, validEmail } from './policy';
 import { useAuth } from './Session';
 import { Logo, Illustration, FieldIcon } from './Artwork';
 
@@ -92,8 +92,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           state: { notice: 'registered', from: state?.from },
         });
       } else {
-        const result = await api.post<{ data: Profile }>('/auth/login', body);
-        login(result.data.data);
+        await api.post('/auth/login', body);
+        login();
       }
     } catch (e) {
       if (errorCode(e) === 'AUTH_EMAIL_ALREADY_EXISTS') {
@@ -171,8 +171,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               rules={[
                 required,
                 {
-                  type: 'email',
-                  transform: (v) => v?.trim(),
+                  validator: (_, value: string) =>
+                    !value || validEmail(value, register)
+                      ? Promise.resolve()
+                      : Promise.reject(Error('Email không đúng định dạng.')),
                   message: 'Email không đúng định dạng.',
                 },
               ]}

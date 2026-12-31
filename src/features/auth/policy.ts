@@ -1,3 +1,16 @@
+// Keep login compatible with addresses accepted before stricter registration checks.
+export function validEmail(raw: string, register: boolean) {
+  const email = raw.trim().toLowerCase();
+  const [local, domain, ...extra] = email.split('@');
+  if (email.length > 254 || !local || local.length > 64 || extra.length || !domain?.includes('.'))
+    return false;
+  const labels = domain.split('.');
+  return (
+    (!register || /^[a-z]{2,}$/.test(labels.at(-1) ?? '')) &&
+    local.split('.').every((part) => /^[a-z0-9!#$%&'*+/=?^_{}|~-]+$/.test(part)) &&
+    labels.every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
+  );
+}
 export type Role = 'ADMIN' | 'USER';
 export interface Profile {
   id: string;

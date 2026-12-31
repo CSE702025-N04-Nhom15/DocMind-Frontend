@@ -1,5 +1,13 @@
 import { it, expect } from 'vitest';
-import { checks, destination, sessionFailure } from '../src/features/auth/policy';
+import { checks, destination, sessionFailure, validEmail } from '../src/features/auth/policy';
+it('aligns registration with the API without blocking legacy login', () => {
+  for (const email of ['user@example.c', 'user@example.123']) {
+    expect(validEmail(email, true)).toBe(false);
+    expect(validEmail(email, false)).toBe(true);
+  }
+  expect(validEmail('a..b@example.org', true)).toBe(false);
+  expect(validEmail(' A.B+test@example.org ', true)).toBe(true);
+});
 it('checks all four password requirements without trimming', () => {
   expect(checks(' Aa12345')).toEqual([true, true, true, true]);
   expect(checks('abcdefg')).toEqual([false, false, true, false]);
